@@ -1,0 +1,12 @@
+{
+  "name": "cold-read",
+  "description": "The cold-read plugin",
+  "owner": { "name": "Luke Brody" },
+  "plugins": [
+    {
+      "name": "cold-read",
+      "source": "./",
+      "description": "Has a separate Claude with no context check PR descriptions, code comments, and summaries for clarity"
+    }
+  ]
+}
