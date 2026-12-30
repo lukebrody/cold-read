@@ -1,0 +1,22 @@
+{
+  "session_id": "session",
+  "transcript_path": "/transcript.jsonl",
+  "cwd": "/project",
+  "scratchpad_dir": "/scratchpad",
+  "prompt_id": "prompt",
+  "permission_mode": "default",
+  "effort": {
+    "level": "medium"
+  },
+  "model": "claude-haiku-5-5",
+  "context_window": {
+    "context_window_size": 1000000
+  },
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "gh pr create --title \"Retry failed uploads up to three times\" --body \"Failed uploads are retried up to three times before the user sees an error.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\"",
+    "description": "Create pull request with retry-uploads title and body"
+  },
+  "tool_use_id": "toolu"
+}

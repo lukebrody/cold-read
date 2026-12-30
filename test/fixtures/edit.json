@@ -1,0 +1,45 @@
+{
+  "session_id": "session",
+  "transcript_path": "/transcript.jsonl",
+  "cwd": "/project",
+  "scratchpad_dir": "/scratchpad",
+  "prompt_id": "prompt",
+  "permission_mode": "default",
+  "effort": {
+    "level": "medium"
+  },
+  "model": "claude-haiku-5-5",
+  "context_window": {
+    "context_window_size": 1000000
+  },
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Edit",
+  "tool_input": {
+    "file_path": "/project/a.py",
+    "old_string": "x = 1",
+    "new_string": "# Retry limit\nx = 1",
+    "replace_all": false
+  },
+  "tool_response": {
+    "filePath": "/project/a.py",
+    "oldString": "x = 1",
+    "newString": "# Retry limit\nx = 1",
+    "originalFile": "x = 1\n",
+    "structuredPatch": [
+      {
+        "oldStart": 1,
+        "oldLines": 1,
+        "newStart": 1,
+        "newLines": 2,
+        "lines": [
+          "+# Retry limit",
+          " x = 1"
+        ]
+      }
+    ],
+    "userModified": false,
+    "replaceAll": false
+  },
+  "tool_use_id": "toolu",
+  "duration_ms": 5
+}
