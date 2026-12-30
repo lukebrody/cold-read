@@ -2,20 +2,40 @@
 # Blocks PR/MR titles and descriptions that are hard to read, unfocused, or only make sense with the writer's context.
 set -euo pipefail
 
-input=$(cat)
-cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // ""')
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source=hooks/cold-read-run.sh
+source "$SCRIPT_DIR/cold-read-run.sh"
 
-printf '%s' "$cmd" | grep -Eq '\bgh +pr +(create|new|edit)\b|\bglab +mr +(create|new|update)\b' || exit 0
-printf '%s' "$cmd" | grep -q 'COLD_READ_OK=' && exit 0
+input=$(cat)
+host=$(cold_read_detect_host "$input")
+
+[ "${COLD_READ_ACTIVE:-}" = "1" ] && cold_read_noop "$host"
+
+if [ "$host" = "antigravity" ]; then
+  cmd=$(printf '%s' "$input" | jq -r '.toolCall.args.CommandLine // ""')
+else
+  cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // ""')
+fi
+cwd=$(printf '%s' "$input" | jq -r '.cwd // ""')
+
+printf '%s' "$cmd" | grep -Eq '\bgh +pr +(create|new|edit)\b|\bglab +mr +(create|new|update)\b' || cold_read_noop "$host"
+printf '%s' "$cmd" | grep -q 'COLD_READ_OK=' && cold_read_noop "$host"
 
 deny() {
-  jq -nc --arg reason "$1" '{
-    hookSpecificOutput: {
-      hookEventName: "PreToolUse",
-      permissionDecision: "deny",
-      permissionDecisionReason: $reason
-    }
-  }'
+  if [ "$host" = "antigravity" ]; then
+    jq -nc --arg reason "$1" '{
+      decision: "deny",
+      reason: $reason
+    }'
+  else
+    jq -nc --arg reason "$1" '{
+      hookSpecificOutput: {
+        hookEventName: "PreToolUse",
+        permissionDecision: "deny",
+        permissionDecisionReason: $reason
+      }
+    }'
+  fi
   exit 0
 }
 
@@ -31,16 +51,16 @@ if [ -n "$opener" ]; then
 fi
 
 files=""
-for path in $(printf '%s' "$cmd" | perl -ne 'print "$2\n" while /(--body-file|--description-file|--file|-F)[ =]+["\x27]?([^\s"\x27]+)/g'); do
-  [ -f "$path" ] && files+=$'\n\n'"Contents of $path:"$'\n'"$(cat "$path")"
-done
+while IFS= read -r path; do
+  [ -n "$path" ] || continue
+  resolved="$path"
+  if [[ "$path" != /* ]] && [ -n "$cwd" ] && [ -f "$cwd/$path" ]; then
+    resolved="$cwd/$path"
+  fi
+  [ -f "$resolved" ] && files+=$'\n\n'"Contents of $path:"$'\n'"$(cat "$resolved")"
+done < <(printf '%s' "$cmd" | perl -ne 'print "$2\n" while /(--body-file|--description-file|--file|-F)[ =]+["\x27]?([^\s"\x27]+)/g')
 
-# --setting-sources "" drops apiKeyHelper, which some users need to log in.
-settings=$(jq -c 'if .apiKeyHelper then {apiKeyHelper} else {} end' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" 2>/dev/null) || settings='{}'
-
-verdict=$(printf 'Shell command:\n%s%s' "$cmd" "$files" | perl -e 'alarm 110; exec @ARGV or exit 127' claude -p \
-  --setting-sources "" --settings "$settings" --tools "" --model opus --no-session-persistence \
-  --system-prompt 'You check the wording of a pull request or merge request before it is posted. The input is the shell command that posts it, plus the contents of any file it reads the text from. Judge only the title and the description. Do not comment on the command itself.
+system_prompt='You check the wording of a pull request or merge request before it is posted. The input is the shell command that posts it, plus the contents of any file it reads the text from. Judge only the title and the description. Do not comment on the command itself.
 
 Read as a reviewer who knows the project but has not seen this change, its diff, or the conversation that produced it. Many readers see the body without the title, so the body must make sense with the title removed. The title must make sense on its own too.
 
@@ -59,14 +79,16 @@ Then read the text as a whole. Flag it when:
 
 A title alone, or a title with a sentence or two, is enough for a small change. Do not ask for a body, more detail, or background. Only flag problems that a careful reader would notice, not wording you would merely have chosen differently. Do not flag tone or established technical terms.
 
-Reply with one line per problem: the quoted phrase (or "whole text"), then what is unclear or misplaced and how to fix it. If there are no problems, reply with exactly OK and nothing else.' 2>/dev/null) || {
-  status=$?
-  [ "$status" = 142 ] && verdict="no answer after 110 seconds"
-  jq -nc --arg reason "${verdict:-claude exited with status $status}" '{systemMessage: ("cold-read check did not run: " + $reason)}'
-  exit 0
-}
+Reply with one line per problem: the quoted phrase (or "whole text"), then what is unclear or misplaced and how to fix it. If there are no problems, reply with exactly OK and nothing else.'
 
-[ -z "$verdict" ] || [ "$verdict" = OK ] && exit 0
+payload=$(printf 'Shell command:\n%s%s' "$cmd" "$files")
+
+if ! cold_read_run "$host" "$system_prompt" "$payload"; then
+  cold_read_warn "$host" "$COLD_READ_ERR"
+fi
+
+verdict="$COLD_READ_VERDICT"
+[ -z "$verdict" ] || [ "$verdict" = OK ] && cold_read_noop "$host"
 
 deny "Not run. A reader with no context on this change found these problems in the text:
 $verdict

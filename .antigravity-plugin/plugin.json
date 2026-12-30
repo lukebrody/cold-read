@@ -1,0 +1,19 @@
+{
+  "name": "cold-read",
+  "displayName": "Cold Read",
+  "version": "0.1.0",
+  "description": "Has a separate reader with no context check PR descriptions, code comments, and summaries for clarity",
+  "category": "Developer Tools",
+  "keywords": [
+    "writing",
+    "code-review",
+    "pr-description",
+    "comments",
+    "summarize"
+  ],
+  "author": {
+    "name": "Luke Brody"
+  },
+  "repository": "https://github.com/lukebrody/cold-read",
+  "license": "MIT"
+}

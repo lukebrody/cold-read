@@ -1,0 +1,33 @@
+{
+  "name": "cold-read",
+  "version": "0.1.0",
+  "description": "Has a separate reader with no context check PR descriptions, code comments, and summaries for clarity",
+  "author": {
+    "name": "Luke Brody"
+  },
+  "repository": "https://github.com/lukebrody/cold-read",
+  "license": "MIT",
+  "keywords": [
+    "writing",
+    "code-review",
+    "pr-description",
+    "comments",
+    "summarize"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "Cold Read",
+    "shortDescription": "Checks PR descriptions, code comments, and summaries with a reader who has no context",
+    "longDescription": "Runs a separate context-free check on PR/MR descriptions, newly added code comments, and conversation summaries so your writing stands on its own.",
+    "developerName": "Luke Brody",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read"
+    ],
+    "defaultPrompt": [
+      "Use $cold-read:summarize to summarize what we decided in this conversation."
+    ],
+    "websiteURL": "https://github.com/lukebrody/cold-read"
+  }
+}
