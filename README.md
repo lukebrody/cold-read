@@ -57,6 +57,17 @@ The agent waits for each check, for up to two minutes. If a check fails or times
 
 To override the model or CLI backend without editing the scripts, set `COLD_READ_MODEL` (for example, a cheaper or faster model) or `COLD_READ_BACKEND` (`claude`, `antigravity`, or `codex`).
 
+## Development
+
+Run the hook tests with [Bats](https://github.com/bats-core/bats-core):
+
+```
+brew install bats-core
+bats test
+```
+
+The tests replace `claude` with a stub, so they make no model calls.
+
 ## License
 
 MIT

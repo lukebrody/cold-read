@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+cat > "$BATS_TEST_TMPDIR/checker-stdin"
+printf '%s\n' "$@" > "$BATS_TEST_TMPDIR/checker-args"
+printf '%s' "${STUB_REPLY-OK}"
+[ -z "${STUB_SIGNAL:-}" ] || kill -s "$STUB_SIGNAL" $$
+exit "${STUB_STATUS:-0}"
