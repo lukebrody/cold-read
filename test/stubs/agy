@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+cat > "$BATS_TEST_TMPDIR/checker-stdin"
+printf '%s\n' "$@" > "$BATS_TEST_TMPDIR/checker-args"
+cp .agents/agents/cold-read.md "$BATS_TEST_TMPDIR/checker-agent"
+printf '%s' "${STUB_REPLY-OK}"
+printf '%s' "${STUB_STDERR:-}" >&2
+[ -z "${STUB_SIGNAL:-}" ] || kill -s "$STUB_SIGNAL" $$
+exit "${STUB_STATUS:-0}"

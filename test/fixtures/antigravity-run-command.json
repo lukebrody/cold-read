@@ -1,0 +1,23 @@
+{
+  "artifactDirectoryPath": "/artifacts",
+  "conversationId": "conversation",
+  "cwd": "/project",
+  "hookEventName": "PreToolUse",
+  "lastUserInput": "prompt",
+  "modelName": "gemini-4-neon-high",
+  "rootConversationId": "conversation",
+  "stepIdx": 2,
+  "toolCall": {
+    "args": {
+      "CommandLine": "gh pr create --title \"Retry failed uploads up to three times\" --body \"Failed uploads are retried up to three times before the user sees an error.\"",
+      "WaitMsBeforeAsync": 5000,
+      "toolSummary": "Create PR"
+    },
+    "id": "tool-call",
+    "name": "run_command"
+  },
+  "transcriptPath": "/transcript_full.jsonl",
+  "workspacePaths": [
+    "/project"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "artifactDirectoryPath": "/artifacts",
+  "conversationId": "conversation",
+  "cwd": "/project",
+  "error": "",
+  "hookEventName": "PostToolUse",
+  "lastUserInput": "prompt",
+  "modelName": "gemini-4-neon-high",
+  "result": "Created file.",
+  "rootConversationId": "conversation",
+  "stepIdx": 2,
+  "toolCall": {
+    "args": {
+      "Content": "# Upload timeout in seconds\nTIMEOUT = 5\n",
+      "Overwrite": true,
+      "Path": "/project/b.py"
+    },
+    "id": "tool-call",
+    "name": "write_file"
+  },
+  "transcriptPath": "/transcript_full.jsonl",
+  "workspacePaths": [
+    "/project"
+  ]
+}

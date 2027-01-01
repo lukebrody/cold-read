@@ -1,7 +1,7 @@
 load helper
 
 check_command() {
-  run "$ROOT/hooks/cold-read-check.sh" <<< "$(jq --arg command "$1" '.tool_input.command = $command' "$ROOT/test/fixtures/bash.json")"
+  run "$ROOT/hooks/cold-read-check.sh" <<< "$(jq --arg command "$1" --arg cwd "$PWD" '.tool_input.command = $command | .cwd = $cwd' "$ROOT/test/fixtures/bash.json")"
 }
 
 assert_denied() {
@@ -89,6 +89,28 @@ EOF"
   check_command 'gh pr create -t Title -F missing.md'
   assert_silent
   assert_checker_saw 'gh pr create -t Title -F missing.md'
+}
+
+@test "ignores a body file that exists only in the hook's own directory" {
+  echo 'Unrelated text.' > body.md
+  mkdir project
+  run "$ROOT/hooks/cold-read-check.sh" <<< "$(jq --arg cwd "$PWD/project" \
+    '.tool_input.command = "gh pr create -t Title -F body.md" | .cwd = $cwd' "$ROOT/test/fixtures/bash.json")"
+  assert_silent
+  assert_checked
+  ! grep -qF 'Unrelated text.' checker-stdin
+}
+
+@test "accepts an OK followed by extra text" {
+  export STUB_REPLY=$'OK\n\nSummary: no problems.'
+  check_command 'gh pr create -t Title'
+  assert_silent
+}
+
+@test "denies a reply that only starts with OK" {
+  export STUB_REPLY='OK overall, but "it" is unclear'
+  check_command 'gh pr create -t Title'
+  assert_denied '"it" is unclear'
 }
 
 @test "runs the checker without tools or user settings" {
