@@ -50,10 +50,10 @@ The hooks need `bash`, `jq`, `perl`, and `python3` on your `PATH`.
 Each host runs the cold-read check through its own CLI on your account:
 
 - **Claude Code:** calls Opus through `claude -p`.
-- **Antigravity:** calls your configured model through `agy --print`.
-- **Codex:** calls your configured model through `codex exec` (with hooks, tools, memories, and web search disabled).
+- **Antigravity:** calls your configured model through `agy` in print mode, with a temporary agent that has no file, command, or web tools and denies MCP calls.
+- **Codex:** calls your configured model through `codex exec` (with hooks, the shell, plugins, MCP servers, memories, subagents, and web search disabled, in a read-only sandbox).
 
-The agent waits for each check, for up to two minutes. If a check fails or times out, the command or edit goes through unchecked and you see a warning with the reason.
+The agent waits for each check, for up to two minutes. If a check fails or times out, the command or edit goes through unchecked and you see a warning with the reason. In Antigravity, the warning is added to the tool result, where the agent sees it.
 
 To override the model or CLI backend without editing the scripts, set `COLD_READ_MODEL` (for example, a cheaper or faster model) or `COLD_READ_BACKEND` (`claude`, `antigravity`, or `codex`).
 
@@ -66,7 +66,7 @@ brew install bats-core
 bats test
 ```
 
-The tests replace `claude` with a stub, so they make no model calls.
+The tests replace `claude`, `codex`, and `agy` with stubs, so they make no model calls.
 
 ## License
 

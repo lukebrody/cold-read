@@ -4,6 +4,8 @@ setup() {
   export PATH="$ROOT/test/stubs:$PATH"
   export CLAUDE_CONFIG_DIR="$BATS_TEST_TMPDIR/config"
   mkdir "$CLAUDE_CONFIG_DIR"
+  export TMPDIR="$BATS_TEST_TMPDIR"
+  unset COLD_READ_ACTIVE COLD_READ_BACKEND COLD_READ_MODEL
   cd "$BATS_TEST_TMPDIR"
 }
 

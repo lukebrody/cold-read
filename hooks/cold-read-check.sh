@@ -11,6 +11,14 @@ host=$(cold_read_detect_host "$input")
 
 [ "${COLD_READ_ACTIVE:-}" = "1" ] && cold_read_noop "$host"
 
+if [ "$host" = "antigravity" ] && [ "$(printf '%s' "$input" | jq -r '.hookEventName // ""')" = PostToolUse ]; then
+  pending=$(cold_read_pending_warning)
+  [ -f "$pending" ] || cold_read_noop "$host"
+  cold_read_append_result "$(cat "$pending")"
+  rm -f "$pending"
+  exit 0
+fi
+
 if [ "$host" = "antigravity" ]; then
   cmd=$(printf '%s' "$input" | jq -r '.toolCall.args.CommandLine // ""')
 else
@@ -54,7 +62,7 @@ files=""
 while IFS= read -r path; do
   [ -n "$path" ] || continue
   resolved="$path"
-  if [[ "$path" != /* ]] && [ -n "$cwd" ] && [ -f "$cwd/$path" ]; then
+  if [[ "$path" != /* ]] && [ -n "$cwd" ]; then
     resolved="$cwd/$path"
   fi
   [ -f "$resolved" ] && files+=$'\n\n'"Contents of $path:"$'\n'"$(cat "$resolved")"

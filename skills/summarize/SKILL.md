@@ -27,7 +27,7 @@ Write for a reader who knows the general field but has not seen this conversatio
 Start a new subagent that does not inherit this conversation (never a fork):
 - In Claude Code: start a new `general-purpose` agent with the `Agent` tool.
 - In Antigravity: start a new `research` (or `self`) subagent with `invoke_subagent`.
-- In Codex: start a new subagent with `spawn_agent` (`fork_context: false`).
+- In Codex: start a new subagent with `spawn_agent` (`fork_turns: "none"`, or `fork_context: false` if the tool has no `fork_turns`).
 
 Its prompt contains only:
 1. "Read `<path-to-checker.md>` and follow it." — use `${CLAUDE_SKILL_DIR}/checker.md` in Claude Code, or the full path to [checker.md](./checker.md) next to this `SKILL.md`.

@@ -1,0 +1,14 @@
+{
+  "session_id": "session",
+  "turn_id": "turn",
+  "transcript_path": "/transcript.jsonl",
+  "cwd": "/project",
+  "hook_event_name": "PreToolUse",
+  "model": "gpt-6.3-astra",
+  "permission_mode": "default",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "gh pr create --title \"Retry failed uploads up to three times\" --body \"Failed uploads are retried up to three times before the user sees an error.\""
+  },
+  "tool_use_id": "exec"
+}

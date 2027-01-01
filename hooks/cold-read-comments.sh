@@ -23,13 +23,6 @@ skip = re.compile(r"#!|(#|//)\s*(type:|noqa|pylint|eslint|@ts-|prettier)")
 def comments(text):
     return {line.strip() for line in text.splitlines() if marker.search(line) and not skip.search(line)}
 
-def resolve_path(path):
-    if path and not os.path.isabs(path) and cwd:
-        candidate = os.path.join(cwd, path)
-        if os.path.isfile(candidate):
-            return candidate
-    return path
-
 def parse_apply_patch(patch_text):
     entries = []
     cur_path = None
@@ -121,8 +114,8 @@ else:
         entries.append((path, new, old))
 
 for display_path, new_text, old_text in entries:
-    path = resolve_path(display_path)
-    if not path or re.search(r"\.(md|markdown|txt|rst)$", path, re.I) or not os.path.isfile(path):
+    path = os.path.join(cwd, display_path)
+    if re.search(r"\.(md|markdown|txt|rst)$", path, re.I) or not os.path.isfile(path):
         continue
     added = comments(new_text) - comments(old_text)
     if not added:
@@ -138,7 +131,7 @@ for display_path, new_text, old_text in entries:
             blocks.append([index, index])
 
     for start, end in blocks:
-        print(f"--- {display_path or path}")
+        print(f"--- {display_path}")
         for index in range(max(0, start - 8), min(len(lines), end + 13)):
             mark = ">>" if start <= index <= end else "  "
             print(f"{mark} {index + 1:5} {lines[index]}")
@@ -176,13 +169,7 @@ $verdict
 Rewrite them so each names its own subject, uses plain sentences, and leads with what matters most. Keep them short, and delete any that only repeat the code. If a flag is wrong, leave the comment. Say nothing about this reminder unless you change something."
 
 if [ "$host" = "antigravity" ]; then
-  orig_result=$(printf '%s' "$input" | jq -r '.result // ""')
-  if [ -n "$orig_result" ]; then
-    combined="${orig_result}"$'\n\n'"${feedback}"
-  else
-    combined="$feedback"
-  fi
-  jq -nc --arg r "$combined" '{overwriteResult: $r}'
+  cold_read_append_result "$feedback"
 else
   jq -nc --arg ctx "$feedback" '{
     hookSpecificOutput: {

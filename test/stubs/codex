@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+if [[ " $* " == *" mcp list "* ]]; then
+  printf '%s' "${STUB_MCP_SERVERS-[]}"
+  printf '%s' "${STUB_MCP_STDERR:-}" >&2
+  exit "${STUB_MCP_STATUS:-0}"
+fi
+cat > "$BATS_TEST_TMPDIR/checker-stdin"
+printf '%s\n' "$@" > "$BATS_TEST_TMPDIR/checker-args"
+while [ $# -gt 0 ]; do
+  [ "$1" = -o ] && printf '%s' "${STUB_REPLY-OK}" > "$2"
+  shift
+done
+printf '%s' "${STUB_STDERR:-}" >&2
+[ -z "${STUB_SIGNAL:-}" ] || kill -s "$STUB_SIGNAL" $$
+exit "${STUB_STATUS:-0}"

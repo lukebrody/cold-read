@@ -1,0 +1,25 @@
+{
+  "artifactDirectoryPath": "/artifacts",
+  "conversationId": "conversation",
+  "cwd": "/project",
+  "error": "",
+  "hookEventName": "PostToolUse",
+  "lastUserInput": "prompt",
+  "modelName": "gemini-4-neon-high",
+  "result": "Made 1 replacement in /project/b.py starting at line 2 (+1/-0 lines).",
+  "rootConversationId": "conversation",
+  "stepIdx": 2,
+  "toolCall": {
+    "args": {
+      "Path": "/project/b.py",
+      "Replacement": "# Retry limit\nTIMEOUT = 5",
+      "Target": "TIMEOUT = 5"
+    },
+    "id": "tool-call",
+    "name": "edit_file"
+  },
+  "transcriptPath": "/transcript_full.jsonl",
+  "workspacePaths": [
+    "/project"
+  ]
+}
