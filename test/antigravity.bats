@@ -138,7 +138,8 @@ assert_result() {
 }
 
 @test "antigravity: sends the text under review on stdin" {
-  check_command "gh pr create -t Title -b '$(printf '%0200000d' 0)'"
+  printf '%0200000d' 0 > body.md
+  check_command 'gh pr create -t Title -F body.md'
   assert_noop
   [ "$(wc -c < checker-stdin)" -gt 200000 ]
   [ "$(wc -c < checker-args)" -lt 1000 ]

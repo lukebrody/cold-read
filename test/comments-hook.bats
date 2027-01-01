@@ -66,6 +66,15 @@ check_edit() {
   assert_not_checked
 }
 
+@test "checks a file larger than Linux allows in one argument" {
+  { echo '# Comment'; printf '%0200000d\n' 0; } > a.py
+  jq --arg path "$PWD/a.py" --rawfile content a.py '.tool_input.file_path = $path | .tool_input.content = $content' \
+    "$ROOT/test/fixtures/write.json" > payload.json
+  run "$ROOT/hooks/cold-read-comments.sh" < payload.json
+  assert_silent
+  assert_checker_saw '>>     1 # Comment'
+}
+
 @test "ignores prose files" {
   for file in a.md a.markdown a.txt a.rst; do
     echo "file: $file"

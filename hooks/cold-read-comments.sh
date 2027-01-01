@@ -11,10 +11,10 @@ host=$(cold_read_detect_host "$input")
 
 [ "${COLD_READ_ACTIVE:-}" = "1" ] && cold_read_noop "$host"
 
-excerpts=$(HOOK_INPUT="$input" python3 -I -c '
-import json, os, re
+excerpts=$(printf '%s' "$input" | python3 -I -c '
+import json, os, re, sys
 
-data = json.loads(os.environ["HOOK_INPUT"])
+data = json.load(sys.stdin)
 cwd = data.get("cwd", "")
 
 marker = re.compile(r"^\s*(#|//|/\*|\*|--)\s+\S|\s(#|//)\s+\S")
