@@ -23,6 +23,17 @@ The hooks call Opus through `claude -p` on your own account: once for each PR or
 
 To use a cheaper model, fork the repo and change `--model opus` in the two scripts in `hooks/`.
 
+## Development
+
+Run the hook tests with [Bats](https://github.com/bats-core/bats-core):
+
+```
+brew install bats-core
+bats test
+```
+
+The tests replace `claude` with a stub, so they make no model calls.
+
 ## License
 
 MIT

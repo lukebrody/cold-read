@@ -1,0 +1,31 @@
+{
+  "session_id": "session",
+  "transcript_path": "/transcript.jsonl",
+  "cwd": "/project",
+  "scratchpad_dir": "/scratchpad",
+  "prompt_id": "prompt",
+  "permission_mode": "default",
+  "effort": {
+    "level": "medium"
+  },
+  "model": "claude-haiku-5-5",
+  "context_window": {
+    "context_window_size": 1000000
+  },
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Write",
+  "tool_input": {
+    "file_path": "/project/b.py",
+    "content": "# Upload timeout in seconds\nTIMEOUT = 5\n"
+  },
+  "tool_response": {
+    "type": "create",
+    "filePath": "/project/b.py",
+    "content": "# Upload timeout in seconds\nTIMEOUT = 5\n",
+    "structuredPatch": [],
+    "originalFile": null,
+    "userModified": false
+  },
+  "tool_use_id": "toolu",
+  "duration_ms": 6
+}
